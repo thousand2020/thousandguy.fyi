@@ -178,8 +178,8 @@ Memory:  32 GB DDR4 3200 MHz`,
     line.innerHTML = '<span class="p">thousand@fedora:~$</span> <span class="t"></span><span class="cursor"></span>';
     out.appendChild(line);
     const t = line.querySelector('.t');
-    for (const ch of cmd) { t.textContent += ch; await sleep(reduced ? 0 : 60); }
-    await sleep(reduced ? 0 : 250);
+    for (const ch of cmd) { t.textContent += ch; await sleep(reduced ? 0 : 20); }
+    await sleep(reduced ? 0 : 80);
     line.querySelector('.cursor').remove();
     const res = document.createElement('pre');
     res.textContent = outputs[cmd];
