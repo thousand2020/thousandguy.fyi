@@ -35,6 +35,9 @@
 
   footer { padding:2rem; text-align:center; color:var(--dim); font-size:.8rem; }
 
+  #net { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
+  section, footer { position:relative; z-index:1; }
+
   @media (prefers-reduced-motion:reduce) {
     .reveal { opacity:1; transform:none; transition:none; }
     html { scroll-behavior:auto; }
@@ -42,6 +45,7 @@
 </style>
 </head>
 <body>
+<canvas id="net"></canvas>
 
 <section>
   <h1 class="reveal">thousandguy</h1>
@@ -76,6 +80,71 @@
 <footer>MIT licensed</footer>
 
 <script>
+  // dot network
+  const cv = document.getElementById('net');
+  const cx = cv.getContext('2d');
+  const noMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LINK = 130, MOUSE_R = 160, MAX_DOTS = 200;
+  const mouse = { x:-9999, y:-9999 };
+  let W, H, dots = [];
+
+  const makeDot = (x, y) => ({
+    x, y,
+    vx: noMotion ? 0 : (Math.random() - .5) * .4,
+    vy: noMotion ? 0 : (Math.random() - .5) * .4
+  });
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(120, Math.floor(W * H / 14000));
+    dots = Array.from({ length:n }, () => makeDot(Math.random() * W, Math.random() * H));
+  }
+
+  function frame() {
+    cx.clearRect(0, 0, W, H);
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > W) d.vx *= -1;
+      if (d.y < 0 || d.y > H) d.vy *= -1;
+      const dx = d.x - mouse.x, dy = d.y - mouse.y, dist = Math.hypot(dx, dy);
+      if (dist < MOUSE_R && dist > 0) { d.x += dx / dist * 1.2; d.y += dy / dist * 1.2; }
+    }
+    for (let i = 0; i < dots.length; i++) {
+      const a = dots[i];
+      for (let j = i + 1; j < dots.length; j++) {
+        const b = dots[j], dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < LINK) {
+          cx.strokeStyle = `rgba(88,166,255,${(1 - dist / LINK) * 0.35})`;
+          cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+        }
+      }
+      const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+      if (md < MOUSE_R) {
+        cx.strokeStyle = `rgba(88,166,255,${(1 - md / MOUSE_R) * 0.7})`;
+        cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(mouse.x, mouse.y); cx.stroke();
+      }
+      cx.fillStyle = 'rgba(88,166,255,0.8)';
+      cx.beginPath(); cx.arc(a.x, a.y, 2, 0, Math.PI * 2); cx.fill();
+    }
+    if (!noMotion) requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', resize);
+  addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  addEventListener('mouseout', () => { mouse.x = mouse.y = -9999; });
+  addEventListener('touchmove', e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }, { passive:true });
+  addEventListener('touchend', () => { mouse.x = mouse.y = -9999; });
+  addEventListener('click', e => {
+    if (e.target.closest('button, a') || dots.length >= MAX_DOTS) return;
+    dots.push(makeDot(e.clientX, e.clientY));
+    if (noMotion) frame();
+  });
+  resize();
+  frame();
+
   // scroll reveal
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
