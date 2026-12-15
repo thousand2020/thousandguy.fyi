@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>thousandguy's website</title>
+<style>
+  :root { --bg:#0d1117; --fg:#c9d1d9; --dim:#8b949e; --accent:#58a6ff; --green:#3fb950; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:ui-monospace,Menlo,Consolas,monospace; line-height:1.6; }
+  section { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:4rem 1.5rem; text-align:center; }
+  h1 { font-size:clamp(2rem,6vw,4rem); margin:0 0 .5rem; }
+  h2 { color:var(--accent); margin:0 0 1rem; }
+  p { max-width:40rem; color:var(--dim); }
+  a { color:var(--accent); }
+
+  .reveal { opacity:0; transform:translateY(40px); transition:opacity .8s ease, transform .8s ease; }
+  .reveal.show { opacity:1; transform:none; }
+  .delay1 { transition-delay:.15s; } .delay2 { transition-delay:.3s; }
+
+  .term { width:min(44rem,100%); background:#010409; border:1px solid #30363d; border-radius:10px; overflow:hidden; text-align:left; }
+  .bar { background:#161b22; padding:.5rem .8rem; font-size:.8rem; color:var(--dim); }
+  #out { height:20rem; overflow-y:auto; padding:1rem; font-size:.9rem; }
+  #out pre { margin:.25rem 0 .75rem; white-space:pre-wrap; color:var(--fg); font-family:inherit; }
+  .p { color:var(--green); }
+  .cursor { display:inline-block; width:.6em; height:1em; background:var(--fg); vertical-align:text-bottom; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  .btns { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; margin-top:1rem; }
+  button { background:#21262d; color:var(--fg); border:1px solid #30363d; border-radius:6px; padding:.5rem .9rem; font-family:inherit; cursor:pointer; transition:background .2s, transform .1s; }
+  button:hover:not(:disabled) { background:#30363d; }
+  button:active:not(:disabled) { transform:scale(.96); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+
+  footer { padding:2rem; text-align:center; color:var(--dim); font-size:.8rem; }
+
+  @media (prefers-reduced-motion:reduce) {
+    .reveal { opacity:1; transform:none; transition:none; }
+    html { scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<section>
+  <h1 class="reveal">thousandguy</h1>
+  <p class="reveal delay1">Linux, PC building, Minecraft servers, 3D printing. Scroll down.</p>
+</section>
+
+<section>
+  <h2 class="reveal">about</h2>
+  <p class="reveal delay1">Write your intro here. Keep it short.</p>
+</section>
+
+<section>
+  <h2 class="reveal">terminal</h2>
+  <div class="term reveal delay1">
+    <div class="bar">thousand@fedora: ~</div>
+    <div id="out"></div>
+  </div>
+  <div class="btns reveal delay2">
+    <button data-cmd="whoami">whoami</button>
+    <button data-cmd="fastfetch">fastfetch</button>
+    <button data-cmd="ls">ls</button>
+    <button data-cmd="cat contact.txt">cat contact.txt</button>
+    <button id="clear">clear</button>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">contact</h2>
+  <p class="reveal delay1"><a href="mailto:thousand@tuta.io">thousand@tuta.io</a></p>
+</section>
+
+<footer>MIT licensed</footer>
+
+<script>
+  // scroll reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // terminal
+  const out = document.getElementById('out');
+  const buttons = document.querySelectorAll('button');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  const outputs = {
+    'whoami': 'thousandguy',
+    'fastfetch':
+`thousand@fedora
+---------------
+OS:      Fedora Linux 44 (KDE Plasma)
+Session: Wayland
+Host:    MSI B550M PRO-VDH WIFI
+CPU:     AMD Ryzen 7 5700X
+GPU:     AMD Radeon RX 9060 XT (16 GB)
+Memory:  32 GB DDR4 3200 MHz`,
+    'ls': 'about.txt  contact.txt  projects/',
+    'cat contact.txt': 'email: thousand@tuta.io'
+  };
+
+  async function run(cmd) {
+    buttons.forEach(b => b.disabled = true);
+    const line = document.createElement('div');
+    line.innerHTML = '<span class="p">thousand@fedora:~$</span> <span class="t"></span><span class="cursor"></span>';
+    out.appendChild(line);
+    const t = line.querySelector('.t');
+    for (const ch of cmd) { t.textContent += ch; await sleep(reduced ? 0 : 60); }
+    await sleep(reduced ? 0 : 250);
+    line.querySelector('.cursor').remove();
+    const res = document.createElement('pre');
+    res.textContent = outputs[cmd];
+    out.appendChild(res);
+    out.scrollTop = out.scrollHeight;
+    buttons.forEach(b => b.disabled = false);
+  }
+
+  document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => run(b.dataset.cmd)));
+  document.getElementById('clear').addEventListener('click', () => { out.innerHTML = ''; });
+</script>
+</body>
+</html>
