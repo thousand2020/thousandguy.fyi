@@ -19,15 +19,6 @@
   .reveal.show { opacity:1; transform:none; }
   .delay1 { transition-delay:.15s; } .delay2 { transition-delay:.3s; }
 
-  .term { width:min(44rem,100%); background:#010409; border:1px solid #30363d; border-radius:10px; overflow:hidden; text-align:left; }
-  .bar { background:#161b22; padding:.5rem .8rem; font-size:.8rem; color:var(--dim); }
-  #out { height:20rem; overflow-y:auto; padding:1rem; font-size:.9rem; }
-  #out pre { margin:.25rem 0 .75rem; white-space:pre-wrap; color:var(--fg); font-family:inherit; }
-  .p { color:var(--green); }
-  .cursor { display:inline-block; width:.6em; height:1em; background:var(--fg); vertical-align:text-bottom; animation:blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity:0; } }
-
-  .btns { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; margin-top:1rem; }
   button { background:#21262d; color:var(--fg); border:1px solid #30363d; border-radius:6px; padding:.5rem .9rem; font-family:inherit; cursor:pointer; transition:background .2s, transform .1s; }
   button:hover:not(:disabled) { background:#30363d; }
   button:active:not(:disabled) { transform:scale(.96); }
@@ -38,14 +29,90 @@
   #net { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
   section, footer { position:relative; z-index:1; }
 
+  /* scroll progress bar */
+  #prog { position:fixed; top:0; left:0; height:3px; width:100%; background:var(--accent); transform-origin:left; transform:scaleX(0); z-index:5; }
+
+  /* stage: desktop layer fades into mail layer on scroll */
+  .stage { position:relative; z-index:1; }
+  .sticky { position:relative; }
+  .layer { position:relative; min-height:100vh; }
+
+  /* KDE Plasma style desktop (flat colors only) */
+  .desk { background:#2a2e32; display:flex; flex-direction:column; color:#eff0f1; }
+  .area { flex:1; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem; min-height:0; }
+  .icons { position:absolute; top:1rem; left:1rem; display:flex; flex-direction:column; gap:1rem; }
+  .ico { width:68px; text-align:center; font-size:.7rem; color:#eff0f1; }
+  .ico svg { display:block; margin:0 auto .2rem; }
+
+  .win { width:min(44rem,100%); background:#1b1e20; border:1px solid #4d5359; border-radius:8px; overflow:hidden; text-align:left; }
+  .tb { display:flex; align-items:center; gap:.5rem; background:#31363b; padding:.4rem .6rem; font-size:.8rem; color:#eff0f1; }
+  .tt { flex:1; text-align:center; }
+  .wc { display:flex; gap:.9rem; color:#bdc3c7; font-size:.9rem; line-height:1; }
+  #out { height:clamp(11rem,30vh,18rem); overflow-y:auto; padding:1rem; font-size:.9rem; }
+  #out pre { margin:.25rem 0 .75rem; white-space:pre-wrap; color:#eff0f1; font-family:inherit; }
+  .p { color:var(--green); }
+  .cursor { display:inline-block; width:.6em; height:1em; background:#eff0f1; vertical-align:text-bottom; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  .btns { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; margin-top:1rem; }
+  .desk button { background:#31363b; border-color:#4d5359; color:#eff0f1; }
+  .desk button:hover:not(:disabled) { background:#3b4045; border-color:#3daee9; }
+
+  .panel { height:44px; background:#232629; border-top:1px solid #4d5359; display:flex; align-items:center; gap:.5rem; padding:0 .6rem; font-size:.8rem; }
+  .task { display:flex; align-items:center; gap:.4rem; padding:.25rem .6rem; border-bottom:2px solid transparent; color:#eff0f1; }
+  .task.act { background:#31363b; border-bottom-color:#3daee9; }
+  .sp { flex:1; }
+
+  .desk .panel { transform:translateY(100%); transition:transform .6s ease; }
+  .desk .win { opacity:0; transform:scale(.94) translateY(20px); transition:opacity .6s ease .25s, transform .6s ease .25s; }
+  .desk .ico { opacity:0; transform:translateX(-16px); transition:opacity .5s ease, transform .5s ease; }
+  .desk .ico:nth-child(1) { transition-delay:.3s; }
+  .desk .ico:nth-child(2) { transition-delay:.4s; }
+  .desk .ico:nth-child(3) { transition-delay:.5s; }
+  .desk .btns { opacity:0; transition:opacity .6s ease .55s; }
+  .desk.on .panel, .desk.on .win, .desk.on .ico { opacity:1; transform:none; }
+  .desk.on .btns { opacity:1; }
+
+  /* compose page */
+  .mail { display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+  .compose { width:min(40rem,100%); background:#161b22; border:1px solid #30363d; border-radius:10px; overflow:hidden; text-align:left; }
+  .compose > * { transform:translateY(calc((1 - var(--t, 1)) * var(--d, 24px))); }
+  .compose > :nth-child(1) { --d:20px; }
+  .compose > :nth-child(2) { --d:32px; }
+  .compose > :nth-child(3) { --d:44px; }
+  .compose > :nth-child(4) { --d:56px; }
+  .compose > :nth-child(5) { --d:68px; }
+  .chead { background:#21262d; padding:.6rem 1rem; font-size:.85rem; color:var(--fg); }
+  .row { display:flex; align-items:center; gap:.75rem; padding:.5rem 1rem; border-bottom:1px solid #30363d; }
+  .row:focus-within { border-bottom-color:var(--accent); }
+  .row span { width:4.5rem; color:var(--dim); font-size:.85rem; }
+  .row input { flex:1; min-width:0; background:transparent; border:0; outline:0; color:var(--fg); font:inherit; padding:.3rem 0; }
+  .compose textarea { display:block; width:100%; min-height:14rem; resize:vertical; background:transparent; border:0; outline:0; color:var(--fg); font:inherit; padding:1rem; }
+  .compose ::placeholder { color:#6e7681; }
+  .cfoot { display:flex; align-items:center; gap:1rem; padding:.75rem 1rem; border-top:1px solid #30363d; }
+  .send { background:var(--accent); color:#0d1117; border-color:var(--accent); font-weight:bold; padding:.5rem 1.4rem; }
+  .send:hover:not(:disabled) { background:#79b8ff; border-color:#79b8ff; }
+  .hint { color:var(--dim); font-size:.75rem; }
+
+  @media (max-width:700px) { .icons { display:none; } }
+
+  @media (prefers-reduced-motion:no-preference) {
+    .stage { height:300vh; }
+    .sticky { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
+    .layer { position:absolute; inset:0; min-height:0; will-change:opacity, filter, transform; }
+    .mail { opacity:0; }
+  }
+
   @media (prefers-reduced-motion:reduce) {
     .reveal { opacity:1; transform:none; transition:none; }
+    .desk .panel, .desk .win, .desk .ico, .desk .btns { opacity:1; transform:none; transition:none; }
     html { scroll-behavior:auto; }
   }
 </style>
 </head>
 <body>
 <canvas id="net"></canvas>
+<div id="prog"></div>
 
 <section>
   <h1 class="reveal">thousandguy</h1>
@@ -54,29 +121,77 @@
 
 <section>
   <h2 class="reveal">about</h2>
-  <p class="reveal delay1">I'm a student and a Linux tinkerer. My daily driver is Fedora with KDE Plasma on a Ryzen 7 5700X and RX 9060 XT build. I like getting old hardware working again, from salvaged laptops to spare parts, and I mess around with local AI models, PC VR streaming, and a degoogled phone running GrapheneOS. Everything here is MIT licensed.</p>
+  <p class="reveal delay1">I'm a student and a Linux tinkerer. My daily driver is Fedora with KDE Plasma on a Ryzen 7 5700X and RX 9060 XT build. I like getting old hardware working again, from salvaged laptops to spare parts, and I mess around with local AI models and a degoogled phone running GrapheneOS. Everything here is MIT licensed.</p>
 </section>
 
-<section>
-  <h2 class="reveal">terminal</h2>
-  <div class="term reveal delay1">
-    <div class="bar">thousand@fedora: ~</div>
-    <div id="out"></div>
-  </div>
-  <div class="btns reveal delay2">
-    <button data-cmd="whoami">whoami</button>
-    <button data-cmd="fastfetch">fastfetch</button>
-    <button data-cmd="ls">ls</button>
-    <button data-cmd="cat about.txt">cat about.txt</button>
-    <button data-cmd="cat contact.txt">cat contact.txt</button>
-    <button id="clear">clear</button>
-  </div>
-</section>
+<div class="stage" id="stage">
+  <div class="sticky">
 
-<section>
-  <h2 class="reveal">contact</h2>
-  <p class="reveal delay1"><a href="mailto:thousand@tuta.io">thousand@tuta.io</a></p>
-</section>
+    <div class="layer desk" id="desk">
+      <div class="area">
+        <div class="icons" aria-hidden="true">
+          <div class="ico">
+            <svg width="48" height="48" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#4a82cf"/><path d="M2 10h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#5294e2"/></svg>
+            Home
+          </div>
+          <div class="ico">
+            <svg width="48" height="48" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#4a82cf"/><path d="M2 10h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#5294e2"/><rect x="8" y="13" width="8" height="2" rx="1" fill="#eff0f1"/></svg>
+            Documents
+          </div>
+          <div class="ico">
+            <svg width="48" height="48" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="2.5" rx="1" fill="#7f8c8d"/><path d="M6 9h12l-1 11a1.5 1.5 0 0 1-1.5 1.4h-7A1.5 1.5 0 0 1 7 20z" fill="#95a5a6"/></svg>
+            Trash
+          </div>
+        </div>
+
+        <div class="win">
+          <div class="tb" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" fill="#1b1e20" stroke="#3daee9" stroke-width="2"/><path d="M6 9l4 3-4 3" fill="none" stroke="#3daee9" stroke-width="2"/></svg>
+            <span class="tt">thousand@fedora: ~</span>
+            <span class="wc"><span>&minus;</span><span>&#9633;</span><span>&times;</span></span>
+          </div>
+          <div id="out"></div>
+        </div>
+        <div class="btns">
+          <button data-cmd="whoami">whoami</button>
+          <button data-cmd="fastfetch">fastfetch</button>
+          <button data-cmd="ls">ls</button>
+          <button data-cmd="cat about.txt">cat about.txt</button>
+          <button data-cmd="cat contact.txt">cat contact.txt</button>
+          <button id="clear">clear</button>
+        </div>
+      </div>
+
+      <div class="panel" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#3daee9"/><circle cx="12" cy="12" r="5" fill="#232629"/></svg>
+        <div class="task act">
+          <svg width="16" height="16" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" fill="#1b1e20" stroke="#3daee9" stroke-width="2"/><path d="M6 9l4 3-4 3" fill="none" stroke="#3daee9" stroke-width="2"/></svg>
+          Konsole
+        </div>
+        <div class="task">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#4a82cf"/><path d="M2 10h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#5294e2"/></svg>
+          Dolphin
+        </div>
+        <span class="sp"></span>
+        <span id="clk">00:00</span>
+      </div>
+    </div>
+
+    <div class="layer mail" id="mail">
+      <form class="compose" id="compose">
+        <div class="chead">New Message</div>
+        <label class="row"><span>To</span><input type="email" id="to" value="thousand@tuta.io" readonly></label>
+        <label class="row"><span>Subject</span><input type="text" id="subj" placeholder="Subject" maxlength="150"></label>
+        <textarea id="body" placeholder="Write your message..." maxlength="1500"></textarea>
+        <div class="cfoot">
+          <button type="submit" class="send">Send</button>
+          <span class="hint">Opens your mail app. 1500 character limit.</span>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
 
 <footer>MIT licensed</footer>
 
@@ -139,7 +254,7 @@
   addEventListener('touchmove', e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }, { passive:true });
   addEventListener('touchend', () => { mouse.x = mouse.y = -9999; });
   addEventListener('click', e => {
-    if (e.target.closest('button, a') || dots.length >= MAX_DOTS) return;
+    if (e.target.closest('button, a, input, textarea, #desk') || dots.length >= MAX_DOTS) return;
     dots.push(makeDot(e.clientX, e.clientY));
     if (noMotion) frame();
   });
@@ -152,10 +267,58 @@
   }, { threshold: 0.2 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
+  // desktop entrance
+  const stage = document.getElementById('stage');
+  const desk = document.getElementById('desk');
+  const mail = document.getElementById('mail');
+  const prog = document.getElementById('prog');
+  new IntersectionObserver((entries, o) => {
+    entries.forEach(e => { if (e.isIntersecting) { desk.classList.add('on'); o.disconnect(); } });
+  }, { threshold: 0.3 }).observe(desk);
+
+  // scroll-linked fade from desktop to compose page
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    if (noMotion) return;
+    const r = stage.getBoundingClientRect();
+    const p = clamp(-r.top / (r.height - innerHeight), 0, 1);
+    const t = clamp((p - 0.45) / 0.3, 0, 1);
+    desk.style.opacity = 1 - t;
+    desk.style.filter = t > 0 ? `blur(${t * 14}px)` : '';
+    desk.style.transform = `scale(${1 + t * 0.04})`;
+    mail.style.opacity = t;
+    mail.style.filter = t < 1 ? `blur(${(1 - t) * 14}px)` : '';
+    mail.style.transform = `scale(${1.04 - t * 0.04})`;
+    mail.style.setProperty('--t', t);
+    desk.inert = t > 0.5;
+    mail.inert = t <= 0.5;
+  }
+  addEventListener('scroll', onScroll, { passive:true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  // panel clock
+  const clk = document.getElementById('clk');
+  const tick = () => { clk.textContent = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); };
+  tick();
+  setInterval(tick, 30000);
+
+  // compose form: opens the mail app via mailto
+  const subj = document.getElementById('subj');
+  const body = document.getElementById('body');
+  subj.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); body.focus(); } });
+  document.getElementById('compose').addEventListener('submit', e => {
+    e.preventDefault();
+    const s = encodeURIComponent(subj.value.trim());
+    const b = encodeURIComponent(body.value.replace(/\r?\n/g, '\r\n'));
+    location.href = `mailto:thousand@tuta.io?subject=${s}&body=${b}`;
+  });
+
   // terminal
   const out = document.getElementById('out');
-  const buttons = document.querySelectorAll('button');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const buttons = document.querySelectorAll('.btns button');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const outputs = {
@@ -171,7 +334,7 @@ GPU:     AMD Radeon RX 9060 XT (16 GB)
 Memory:  32 GB DDR4 3200 MHz`,
     'ls': 'about.txt  contact.txt  projects/',
     'cat about.txt':
-`I'm a student and a Linux tinkerer. My daily driver is Fedora with KDE Plasma on a Ryzen 7 5700X and RX 9060 XT build. I like getting old hardware working again, from salvaged laptops to spare parts, and I mess around with local AI models, PC VR streaming, and a degoogled phone running GrapheneOS. Everything here is MIT licensed.`,
+`I'm a student and a Linux tinkerer. My daily driver is Fedora with KDE Plasma on a Ryzen 7 5700X and RX 9060 XT build. I like getting old hardware working again, from salvaged laptops to spare parts, and I mess around with local AI models and a degoogled phone running GrapheneOS. Everything here is MIT licensed.`,
     'cat contact.txt': 'email: thousand@tuta.io'
   };
 
@@ -181,8 +344,8 @@ Memory:  32 GB DDR4 3200 MHz`,
     line.innerHTML = '<span class="p">thousand@fedora:~$</span> <span class="t"></span><span class="cursor"></span>';
     out.appendChild(line);
     const t = line.querySelector('.t');
-    for (const ch of cmd) { t.textContent += ch; await sleep(reduced ? 0 : 20); }
-    await sleep(reduced ? 0 : 80);
+    for (const ch of cmd) { t.textContent += ch; await sleep(noMotion ? 0 : 20); }
+    await sleep(noMotion ? 0 : 80);
     line.querySelector('.cursor').remove();
     const res = document.createElement('pre');
     res.textContent = outputs[cmd];
